@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dev things{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bs-body-font-family: 'JetBrains Mono', monospace;
+      --bs-border-radius: 0px;
+      --bs-border-radius-lg: 0px;
+    }
+    body {
+      font-family: var(--bs-body-font-family);
+      font-size: 0.92rem;
+    }
+  </style>
+  <script>
+    // Apply saved theme
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      document.documentElement.setAttribute("data-bs-theme", savedTheme);
+    }
+  </script>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body">
+
+  {% include "components/navbar.html" %}
+
+  <main class="container my-5" style="max-width: 720px;">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/footer.html" %}
+
+  <!-- choose theme pop-up -->
+  <div class="modal fade" id="themeModal" tabindex="-1" aria-labelledby="themeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fs-6 fw-semibold" id="themeModalLabel">Choose a Theme</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-muted small">
+          Would you prefer to view this site in light or dark mode?
+        </div>
+        <div class="modal-footer border-0 pt-0 d-flex gap-2">
+          <button type="button" class="btn btn-light border flex-fill" onclick="setTheme('light')">Light</button>
+          <button type="button" class="btn btn-dark flex-fill" onclick="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const themeModalEl = document.getElementById("themeModal");
+    const themeModal = new bootstrap.Modal(themeModalEl);
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-bs-theme", theme);
+      localStorage.setItem("theme", theme);
+      themeModal.hide();
+    }
+
+    // open pop up first visit only
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!localStorage.getItem("theme")) {
+        themeModal.show();
+      }
+    });
+  </script>
+</body>
+</html>

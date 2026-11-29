@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Leave a letter - Dev things{% endblock %}
+
+{% block content %}
+  <div class="mb-4">
+    <h1 class="h3 fw-bold">Leave a letter</h1>
+    <p class="text-muted small mb-0">
+      Leave a public note on the wall. Want your message removed? Send a request via the <a href="/" class="link-primary">index page</a>.
+    </p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- Form -->
+  <div class="p-4 mb-5 bg-body border">
+    <form method="POST" action="/letters">
+      <div class="mb-3">
+        <input type="text" class="form-control" name="author" placeholder="Your name or pseudo (default: Anonymous)" maxlength="40">
+      </div>
+      <div class="mb-3">
+        <textarea class="form-control" name="content" rows="3" placeholder="Write something public..." maxlength="1000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-dark">Post letter</button>
+    </form>
+  </div>
+
+  <!-- Sorting-->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">{{ letters|length }} letter(s)</span>
+    <div class="btn-group btn-group-sm" role="group">
+      <a href="/letters?sort=date" class="btn btn-outline-secondary {% if sort == 'date' %}active{% endif %}">Latest</a>
+      <a href="/letters?sort=popular" class="btn btn-outline-secondary {% if sort == 'popular' %}active{% endif %}">Popular</a>
+    </div>
+  </div>
+
+  <!-- List of letters -->
+  {% for letter in letters %}
+    <div class="p-3 mb-3 bg-body border">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong class="small">{{ letter['author'] }}</strong>
+        <span class="text-muted small">{{ letter['created_at'] }}</span>
+      </div>
+      <p class="mb-3" style="white-space: pre-wrap;">{{ letter['content'] }}</p>
+      <div class="d-flex gap-2">
+        <form method="POST" action="/letters/{{ letter['id'] }}/vote/like?sort={{ sort }}" data-id="{{ letter['id'] }}" onsubmit="return registerVote(this)">
+          <button type="submit" class="btn btn-outline-secondary btn-sm vote-btn-{{ letter['id'] }}">
+            ▲ {{ letter['likes'] }}
+          </button>
+        </form>
+        <form method="POST" action="/letters/{{ letter['id'] }}/vote/dislike?sort={{ sort }}" data-id="{{ letter['id'] }}" onsubmit="return registerVote(this)">
+          <button type="submit" class="btn btn-outline-secondary btn-sm vote-btn-{{ letter['id'] }}">
+            ▼ {{ letter['dislikes'] }}
+          </button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p class="text-muted text-center py-4 border">No letters yet. Be the first to write one!</p>
+  {% endfor %}
+
+  <script>
+    function registerVote(id) {
+      const id = Number(form.dataset.id);
+      const voted = JSON.parse(localStorage.getItem("voted_letters") || "[]");
+      if (voted.includes(id)) {
+        alert("You already voted on this letter.");
+        return false;
+      }
+      voted.push(id);
+      localStorage.setItem("voted_letters", JSON.stringify(voted));
+      return true;
+    }
+
+    // grey buttons if already voted
+    window.addEventListener("DOMContentLoaded", () => {
+      const voted = JSON.parse(localStorage.getItem("voted_letters") || "[]");
+      voted.forEach(id => {
+        document.querySelectorAll(`.vote-btn-${id}`).forEach(btn => btn.classList.add("disabled"));
+      });
+    });
+  </script>
+{% endblock %}

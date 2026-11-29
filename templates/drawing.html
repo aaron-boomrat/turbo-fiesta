@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block max_width %}1100px{% endblock %}
+
+{% block title %}Drawing Page - Dev things{% endblock %}
+
+{% block content %}
+  <div class="mb-4">
+    <h1 class="h3 fw-bold">Collaborative Drawing</h1>
+    <p class="text-muted small mb-0">
+      Draw over everyone else's work. Your assigned color is
+      <span class="badge border color-swatch" data-color="{{ user_color }}" style="color: #fff;">{{ user_color }}</span>
+      Click <strong>Save drawing</strong> to make it permanent.
+    </p>
+  </div>
+
+  <!-- Drawing area: stacked previous layers + active canvas -->
+    <div class="border bg-body mb-3 position-relative mx-auto" style="width: 100%; max-width: 1060px; aspect-ratio: 16 / 10; touch-action: none;">
+    {% for d in drawings %}
+        <img src="{{ d['image_data'] }}" alt="Layer by {{ d['author'] }}"
+            class="position-absolute top-0 start-0 w-100 h-100"
+            style="pointer-events: none; user-select: none;">
+    {% endfor %}
+
+    <canvas id="drawCanvas" width="1060" height="660"
+            class="position-absolute top-0 start-0 w-100 h-100"
+            style="cursor: crosshair;"></canvas>
+    </div>
+
+  <!-- Controls and backups -->
+  <div class="p-3 mb-5 bg-body border d-flex flex-wrap gap-2 align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2 flex-grow-1">
+      <span class="d-inline-block border color-swatch" data-color="{{ user_color }}" style="width: 24px; height: 24px; flex-shrink: 0;"></span>
+      <input type="text" id="authorInput" class="form-control form-control-sm" placeholder="Your name (default: Anonymous)" maxlength="40" style="max-width: 240px;">
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="button" id="clearBtn" class="btn btn-outline-secondary btn-sm">Clear my stroke</button>
+      <button type="button" id="saveBtn" class="btn btn-dark btn-sm">Save drawing</button>
+    </div>
+  </div>
+
+  <!-- contributors list -->
+  <div class="mb-4">
+    <h2 class="h5 fw-semibold mb-3">Contributors ({{ drawings|length }})</h2>
+    <ul class="list-group list-group-flush border">
+      {% for d in drawings|reverse %}
+        <li class="list-group-item bg-body d-flex justify-content-between align-items-center py-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="d-inline-block border color-swatch" data-color="{{ d['color'] }}" style="width: 14px; height: 14px;"></span>
+            <strong class="small">{{ d['author'] }}</strong>
+            <span class="text-muted small">({{ d['color'] }})</span>
+          </div>
+          <span class="text-muted small">{{ d['created_at'] }}</span>
+        </li>
+      {% else %}
+        <li class="list-group-item bg-body text-muted small text-center py-3">
+          Canvas is empty. Draw the first line!
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    const userColor = "{{ user_color }}";
+    document.querySelectorAll(".color-swatch").forEach(el => {
+        el.style.backgroundColor = el.dataset.color;
+    });
+    let drawing = false;
+    let hasDrawn = false;
+
+    ctx.strokeStyle = userColor;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Converts screen coordinates to the canvas's internal resolution 
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      drawing = true;
+      hasDrawn = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      drawing = false;
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasDrawn = false;
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      if (!hasDrawn) {
+        alert("Draw something before saving!");
+        return;
+      }
+
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      const author = document.getElementById("authorInput").value;
+      const imageData = canvas.toDataURL("image/png");
+
+      const res = await fetch("/drawing/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          author: author,
+          color: userColor,
+          image_data: imageData
+        })
+      });
+
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        alert("Error saving drawing.");
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save drawing";
+      }
+    });
+  </script>
+{% endblock %}
