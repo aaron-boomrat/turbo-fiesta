@@ -158,10 +158,27 @@ DRAW_COLORS = [
 
 @app.route("/drawing")
 def drawing():
-    user_color = random.choice(DRAW_COLORS)
     with get_db() as conn:
         drawings_list = conn.execute("SELECT * FROM drawings ORDER BY id ASC").fetchall()
-    return render_template("drawing.html", drawings=drawings_list, user_color=user_color)
+
+    used_colors = {d["color"].lower() for d in drawings_list}
+    available_colors = [c for c in DRAW_COLORS if c.lower() not in used_colors]
+
+    if available_colors:
+        user_color = random.choice(available_colors)
+    else:
+        while True:
+            user_color = f"#{random.randint(0x111111, 0xEEEEEE):06x}"
+            if user_color.lower() not in used_colors:
+                break
+
+    return render_template(
+        "drawing.html",
+        drawings=drawings_list,
+        user_color=user_color,
+        remaining_colors=len(available_colors),
+        total_colors=len(DRAW_COLORS)
+    )
 
 @app.route("/drawing/save", methods=["POST"])
 def save_drawing():
@@ -175,6 +192,10 @@ def save_drawing():
     now = datetime.now(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d %H:%M:%S")
 
     with get_db() as conn:
+        already_used = conn.execute("SELECT 1 FROM drawings WHERE LOWER(color) = LOWER(?)", (color,)).fetchone()
+        if already_used:
+            return {"status": "error", "message": "This color was just taken! Refresh the page to get a new one."}, 409
+
         conn.execute(
             "INSERT INTO drawings (author, color, image_data, created_at) VALUES (?, ?, ?, ?)",
             (author[:40], color[:20], image_data, now)

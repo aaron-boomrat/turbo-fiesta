@@ -6,11 +6,12 @@
 {% block content %}
   <div class="mb-4">
     <h1 class="h3 fw-bold">Collaborative Drawing</h1>
-    <p class="text-muted small mb-0">
-      Draw over everyone else's work. Your assigned color is
-      <span class="badge border color-swatch" data-color="{{ user_color }}" style="color: #fff;">{{ user_color }}</span>
-      Click <strong>Save drawing</strong> to make it permanent.
-    </p>
+        <p class="text-muted small mb-0">
+            Draw over everyone else's work. Your assigned color is
+            <span class="badge border color-swatch" data-color="{{ user_color }}" style="color: #fff;">{{ user_color }}</span>
+            ({% if remaining_colors > 0 %}{{ remaining_colors }}/{{ total_colors }} palette colors left{% else %}custom random color mode{% endif %}).
+            Click <strong>Save drawing</strong> to make it permanent.
+        </p>
   </div>
 
   <!-- Drawing area: stacked previous layers + active canvas -->
@@ -145,7 +146,8 @@
       if (res.ok) {
         window.location.reload();
       } else {
-        alert("Error saving drawing.");
+        const err = await res.json();
+        alert(err.message || "Error saving drawing.");
         saveBtn.disabled = false;
         saveBtn.textContent = "Save drawing";
       }
