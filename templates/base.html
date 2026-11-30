@@ -31,7 +31,16 @@
 
   {% include "components/navbar.html" %}
 
-  <main class="container my-5" style="max-width: 720px;">
+  <main class="container my-5" style="max-width: {% block max_width %}720px{% endblock %};">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category != "fishbowl" %}
+            <div class="alert alert-{{ category }}">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 

@@ -2,5 +2,5 @@ docker-compose.yml
 __pycache__/
 *.pyc
 .venv/
-letters.db
+project.db
 messages.log
