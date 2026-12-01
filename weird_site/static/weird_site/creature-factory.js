@@ -1,15 +1,15 @@
 /* ============================================================================
- * creature-factory.js — Construction procédurale des machins et état initial
+ * creature-factory.js - Procedural construction of creatures and initial state
  *
- * Sections :
- * 1. Imports & matériaux partagés : Three.js, matériaux yeux et accessoires
- * 2. Géométries & accessoires     : forme du corps et variantes sur la tête
- * 3. Assemblage du mesh           : groupe 3D complet (corps, yeux, accessoire)
- * 4. Fabrique d'entrée créature   : objet data normalisé + état runtime
+ * Sections:
+ * 1. Imports & shared assets  : Three.js, eye assets, and accessories
+ * 2. Geometries & accessories : body shape and head variations
+ * 3. Mesh assembly            : complete 3D group (body, eyes, accessory)
+ * 4. Creature input factory   : normalized data object + runtime state
  * ============================================================================ */
 
 // ============================================================================
-// 1. Imports & matériaux partagés
+// 1. Imports & Shared Materials
 // ============================================================================
 import * as THREE from "three";
 
@@ -17,10 +17,10 @@ const eyeMat = new THREE.MeshStandardMaterial({ color: "#1f2937", roughness: 0.4
 const accMat = new THREE.MeshStandardMaterial({ color: "#ffd166", roughness: 0.35 });
 
 // ============================================================================
-// 2. Géométries & accessoires
+// 2. Geometries & Accessories
 // ============================================================================
 
-// Choisit la géométrie principale selon le type de corps demandé
+// Selects the main geometry based on the type of solid requested
 function buildBodyGeometry(bodyType) {
   switch (bodyType) {
     case "cube":
@@ -33,7 +33,7 @@ function buildBodyGeometry(bodyType) {
   }
 }
 
-// Construit l'accessoire optionnel placé au-dessus du corps
+// Assembled the optional accessory mounted on top of the body
 function buildAccessory(accessoryType) {
   const group = new THREE.Group();
   if (!accessoryType || accessoryType === "none") return group;
@@ -61,10 +61,10 @@ function buildAccessory(accessoryType) {
 }
 
 // ============================================================================
-// 3. Assemblage du mesh
+// 3. mesh assembly
 // ============================================================================
 
-// Assemble corps, yeux (+Z) et accessoires dans un groupe prêt pour la scène
+// Combine the body, eyes (+Z), and accessories into a group ready for the stage
 export function createCreatureMesh(data) {
   const root = new THREE.Group();
   root.userData.creatureId = data.id;
@@ -79,7 +79,7 @@ export function createCreatureMesh(data) {
   bodyMesh.userData.creatureId = data.id;
   root.add(bodyMesh);
 
-  // Yeux placés vers +Z pour correspondre à l'orientation atan2(dx, dz)
+  // Eyes positioned toward +Z to match the orientation atan2(dx, dz)
   const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), eyeMat);
   leftEye.position.set(-0.16, 0.85, 0.42);
   leftEye.userData.creatureId = data.id;
@@ -101,10 +101,10 @@ export function createCreatureMesh(data) {
 }
 
 // ============================================================================
-// 4. Fabrique d'entrée créature
+// 4. Creature Entry Factory
 // ============================================================================
 
-// Crée la structure complète (données normalisées + mesh + paramètres runtime)
+// Creates the complete structure (normalized data + mesh + runtime parameters)
 export function createCreatureEntry({ id, name, body, color, accessory, x, z, createdAt }) {
   const data = {
     id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),

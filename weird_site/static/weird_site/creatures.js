@@ -1,23 +1,23 @@
 /* ============================================================================
- * creatures.js — Utilitaires d'état et logique de déplacement des machins
+ * creatures.js - State Utilities and Movement Logic for Creatures
  *
- * Sections :
- * 1. Imports & ré-exports : fabriques importées depuis creature-factory.js
- * 2. Cibles & déplacement : choix d'un point cible et mise à jour par frame
+ * Sections:
+ * 1. Imports & Re-exports : Factories imported from creature-factory.js
+ * 2. Targets & Movement   : Selecting a target point and updating it per frame
  * ============================================================================ */
 
 // ============================================================================
-// 1. Imports & ré-exports
+// 1. Imports & Re-exports
 // ============================================================================
 import { createCreatureEntry, createCreatureMesh } from "./creature-factory.js";
 
 export { createCreatureEntry, createCreatureMesh };
 
 // ============================================================================
-// 2. Cibles & déplacement
+// 2. Targets & Movement
 // ============================================================================
 
-// Choisit un nouveau point sur le disque, une vitesse et une courte pause
+// Selects a new point on the disc, a speed, and a short pause
 export function pickNextTarget(entry, randomPoint) {
   const pt = randomPoint();
   entry.targetX = pt.x;
@@ -26,8 +26,8 @@ export function pickNextTarget(entry, randomPoint) {
   entry.waitTimer = 0.4 + Math.random() * 1.2;
 }
 
-// Avance le déplacement local et l'oscillation verticale sur un pas de temps dt
-// (non appelé quand le mouvement est piloté par syncCreatureToClock dans iso.js)
+// Advances the local movement and vertical oscillation by one time step dt
+// (not called when movement is controlled by syncCreatureToClock in iso.js)
 export function updateCreature(entry, dt, randomPoint) {
   const prevX = entry.mesh.position.x;
   const prevZ = entry.mesh.position.z;

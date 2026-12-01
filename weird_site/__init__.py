@@ -1,10 +1,10 @@
 """============================================================================
-__init__.py — Blueprint Flask et routes HTTP/API de weird_site
+__init__.py - Flask Blueprint and HTTP/API Routes for weird_site
 
-Sections :
-1. Imports & blueprint : configuration du blueprint /weird et initialisation DB
-2. Route page HTML     : rendu de la vue isométrique principale
-3. Routes API REST     : liste (GET) et création (POST) des créatures
+Sections:
+1. Imports & blueprint: configuring the /weird blueprint and initializing the database
+2. HTML page route: rendering the main isometric view
+3. REST API routes: listing (GET) and creating (POST) creatures
 ============================================================================"""
 
 # ============================================================================
@@ -29,7 +29,7 @@ init_db()
 
 
 # ============================================================================
-# 2. Route page HTML
+# 2. HTML page route
 # ============================================================================
 @weird_bp.route("/")
 def index():
@@ -38,7 +38,7 @@ def index():
 
 
 # ============================================================================
-# 3. Routes API REST
+# 3. API REST routes
 # ============================================================================
 @weird_bp.get("/api/creatures")
 def api_list_creatures():
