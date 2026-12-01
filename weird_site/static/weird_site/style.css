@@ -105,8 +105,8 @@ body {
  * ============================================================================ */
 .dev-notes {
   position: fixed;
-  top: 16px;
-  left: 16px;
+  bottom: 16px;
+  right: 16px;
   z-index: 20;
   max-width: 280px;
   padding: 10px 12px;
