@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 letters.db
 messages.log
+weird_site\weird.db
