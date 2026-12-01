@@ -489,7 +489,11 @@ def add_fish_comment():
     flash("Comment posted!", "success")
     return redirect(url_for("fishbowl"))
 
+from weird_site import weird_bp
 
+app.register_blueprint(weird_bp)
+
+   
 # --- --- --- --- --- ---
 
 if __name__ == "__main__":

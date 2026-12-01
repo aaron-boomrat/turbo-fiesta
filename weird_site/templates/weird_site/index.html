@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Map Iso</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('weird_site.static', filename='weird_site/style.css') }}" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="iso-canvas"></canvas>
+
+  <div class="hud-top-right">
+    <div class="btn-group shadow bg-white bg-opacity-75 rounded-pill" role="group" aria-label="Contrôles du zoom">
+      <button id="zoom-out-btn" class="btn btn-light hud-btn hud-zoom-btn rounded-start-pill fw-bold" type="button" title="Dézoomer">−</button>
+      <button id="zoom-in-btn" class="btn btn-light hud-btn hud-zoom-btn rounded-end-pill fw-bold" type="button" title="Zoomer">+</button>
+    </div>
+    <button id="open-popup-btn" class="btn btn-light hud-btn rounded-pill fw-semibold shadow" type="button">
+      + Créer / Infos
+    </button>
+  </div>
+
+  <div id="popup-backdrop" class="popup-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered popup-dialog" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+      <div class="modal-content border-0 rounded-4 shadow-lg popup-card">
+        <div class="modal-header border-0 pb-1">
+          <h2 id="popup-title" class="modal-title fs-5 fw-bold">Menu</h2>
+          <button id="close-popup-btn" class="btn-close" type="button" aria-label="Fermer"></button>
+        </div>
+
+        <div class="modal-body pt-2">
+
+          <div class="d-grid gap-2 d-sm-flex mb-3" role="tablist" aria-label="Options">
+            <button id="tab-create-btn" class="btn btn-sm btn-dark rounded-pill flex-fill fw-semibold" type="button">
+              Créer un machin
+            </button>
+            <button id="tab-info-btn" class="btn btn-sm btn-outline-dark rounded-pill flex-fill fw-semibold" type="button">
+              Informations
+            </button>
+            <button id="tab-other-btn" class="btn btn-sm btn-outline-dark rounded-pill flex-fill fw-semibold" type="button">
+              Autre
+            </button>
+          </div>
+
+    
+          <div id="panel-create">
+            <form id="create-creature-form" class="row g-3">
+              <div class="col-12 col-sm-6">
+                <label for="creature-body" class="form-label fw-semibold small mb-1">Style</label>
+                <select id="creature-body" name="body" class="form-select rounded-3">
+                  <option value="capsule">Capsule</option>
+                  <option value="cube">Cube</option>
+                  <option value="cone">Cône</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label for="creature-accessory" class="form-label fw-semibold small mb-1">Accessoire</label>
+                <select id="creature-accessory" name="accessory" class="form-select rounded-3">
+                  <option value="none">Aucun</option>
+                  <option value="hat">Chapeau</option>
+                  <option value="antenna">Antenne</option>
+                  <option value="halo">Auréole</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="creature-color" class="form-label fw-semibold small mb-1">Couleur</label>
+                <input id="creature-color" name="color" type="color" class="form-control form-control-color w-100 rounded-3" value="#ff9ebb" />
+              </div>
+
+              <div class="col-12 pt-1">
+                <button type="submit" class="btn btn-dark w-100 rounded-3 fw-semibold py-2">
+                  Faire apparaître sur la map
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="panel-info" class="d-none">
+            <div id="creature-inspector" class="small">
+              
+            </div>
+          </div>
+
+          <div id="panel-other" class="d-none">
+            <div class="p-3 rounded-3 bg-light border text-secondary small">
+              <div class="fw-semibold text-dark mb-1">Autre</div>
+              <div>Autre</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = [
+        { btn: document.getElementById("tab-create-btn"), panel: document.getElementById("panel-create") },
+        { btn: document.getElementById("tab-info-btn"), panel: document.getElementById("panel-info") },
+        { btn: document.getElementById("tab-other-btn"), panel: document.getElementById("panel-other") },
+      ];
+
+      function activateTab(activeIndex) {
+        tabs.forEach((item, idx) => {
+          const isActive = idx === activeIndex;
+          item.panel.classList.toggle("d-none", !isActive);
+          item.btn.classList.toggle("btn-dark", isActive);
+          item.btn.classList.toggle("btn-outline-dark", !isActive);
+        });
+      }
+
+      tabs.forEach((item, idx) => {
+        item.btn.addEventListener("click", () => activateTab(idx));
+      });
+    })();
+  </script>
+  <script type="module" src="{{ url_for('weird_site.static', filename='weird_site/iso.js') }}"></script>
+</body>
+</html>
